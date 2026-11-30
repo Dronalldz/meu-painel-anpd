@@ -8,6 +8,19 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/icon-192.png">
 <title>Meu Painel • ANPD & Finanças</title>
+
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({
+      appId: "2eae91a2-712f-4848-95e6-97b4e8e33dbe",
+      serviceWorkerPath: "OneSignalSDKWorker.js",
+      serviceWorkerParam: { scope: "/meu-painel-anpd/" }
+    });
+  });
+</script>
+
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--surface:#111c2e;--surface2:#17243a;--line:#263750;--text:#edf3fc;--muted:#9aabc2;--blue:#65a5ff;--cyan:#53d6d0;--green:#4bd2a0;--red:#ff7184;--gold:#f2c66d;--shadow:0 12px 34px #0005}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#142846 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
@@ -118,7 +131,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 </div>
 <div class="card" style="margin-top:14px"><h3>Minha sequência</h3><div class="table-wrap" id="cycleList"><div class="empty">Nenhuma matéria cadastrada no ciclo.</div></div></div>
 <div class="card" style="margin-top:14px"><h3>Notificações e lembretes</h3>
-<p class="hint">Ative as notificações para receber avisos de revisão e lembretes de estudo. No Android, permita as notificações quando o Chrome perguntar e mantenha o aplicativo instalado.</p>
+<p class="hint">Conecte este aparelho ao OneSignal para receber notificações push. No Android, permita as notificações quando o Chrome perguntar e mantenha o aplicativo instalado.</p>
 <div class="fields" style="margin-top:12px">
 <div class="field"><label>Horário diário do lembrete</label><input type="time" id="notifyTime" value="08:00"></div>
 <div class="field"><label>Notificações</label><select id="notifyEnabled"><option value="off">Desativadas</option><option value="on">Ativadas</option></select></div>
@@ -127,7 +140,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 <div class="actions"><button class="btn primary" id="enableNotifications" type="button">Ativar notificações no celular</button><button class="btn secondary" id="testNotification" type="button">Testar notificação</button></div>
 <p class="hint" id="notifyStatus" aria-live="polite">As notificações dependem da permissão do navegador.</p>
 <p class="hint">💰 Lembretes de dívidas • 🎯 Meta diária de 5 horas batida • 🏆 Celebração de metas alcançadas.</p>
-<p class="hint"><b>Limitação importante:</b> esta versão verifica os horários quando o painel está aberto ou é reaberto. Para notificações garantidas com o aplicativo totalmente fechado, é necessário configurar um serviço de notificações push na nuvem.</p>
+<p class="hint"><b>Importante:</b> a inscrição do aparelho no OneSignal permite receber push com o painel fechado. O envio automático de lembretes de dívidas, revisões e metas ainda exige configurar uma rotina segura no servidor; o navegador não pode enviar essas mensagens sozinho.</p>
 </div>
 </section>
 
@@ -166,7 +179,30 @@ $('cycleComplete').disabled=!current;
 $('cycleList').innerHTML=studyCycle.length?'<table><tr><th>Ordem</th><th>Matéria</th><th>Duração</th><th></th></tr>'+studyCycle.map((x,i)=>`<tr><td>${i+1}${i===cycleIndex?' • Próxima':''}</td><td>${esc(x.subject)}</td><td>${x.minutes} min</td><td><button class="danger" onclick="removeCycle(${x.id})">Remover</button></td></tr>`).join('')+'</table>':'<div class="empty">Nenhuma matéria cadastrada no ciclo.</div>';
 }
 function notifyStatus(msg){$('notifyStatus').textContent=msg}
-$('enableNotifications').addEventListener('click',async()=>{if(!('Notification'in window)){notifyStatus('Este navegador não oferece suporte a notificações.');return}try{const p=await Notification.requestPermission();if(p==='granted'){$('notifyEnabled').value='on';localStorage.setItem('anpd_notify_enabled_v1','on');notifyStatus('Permissão concedida! Configure o horário do lembrete e mantenha o painel acessível.');checkScheduledNotices()}else notifyStatus('Permissão não concedida. Verifique as configurações de notificações do Chrome no Android.')}catch(e){notifyStatus('Não foi possível solicitar permissão neste navegador.')}});
+$('enableNotifications').addEventListener('click',async()=>{
+  if(!('Notification'in window)){notifyStatus('Este navegador não oferece suporte a notificações.');return}
+  try{
+    if(!window.OneSignal){notifyStatus('O serviço OneSignal ainda está carregando. Aguarde alguns segundos e tente novamente.');return}
+    const result = await new Promise((resolve,reject)=>{
+      window.OneSignalDeferred.push(async function(OneSignal){
+        try{
+          await OneSignal.Notifications.requestPermission();
+          resolve(OneSignal.Notifications.permissionNative === 'granted' || Notification.permission === 'granted');
+        }catch(err){reject(err)}
+      });
+    });
+    if(result){
+      $('notifyEnabled').value='on';
+      localStorage.setItem('anpd_notify_enabled_v1','on');
+      notifyStatus('Push autorizado neste aparelho! Configure os lembretes abaixo.');
+      checkScheduledNotices();
+    }else{
+      notifyStatus('Permissão não concedida. Verifique as configurações de notificações do Chrome.');
+    }
+  }catch(e){
+    notifyStatus('Não foi possível ativar o push. Confira a integração e tente novamente.');
+  }
+});
 $('notifyEnabled').value=localStorage.getItem('anpd_notify_enabled_v1')||'off';
 $('notifyTime').value=localStorage.getItem('anpd_notify_time_v1')||'08:00';
 $('debtNoticeDays').value=localStorage.getItem('anpd_debt_notice_days_v1')||'3';
