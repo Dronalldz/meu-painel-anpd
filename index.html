@@ -2,185 +2,238 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#183653">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
 <meta name="description" content="Painel pessoal de estudos para ANPD e controle financeiro.">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
-<title>Painel Pessoal | Estudos e Finanças</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<title>Meu Painel • ANPD & Finanças</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f3f6fb;color:#172033;font:15px Arial, sans-serif}
-header{background:#183653;color:#fff;padding:26px 20px}
-header .inner,main{max-width:1100px;margin:auto}
-h1{margin:0 0 7px;font-size:27px}header p{margin:0;color:#d9e6f2}
-main{padding:22px 16px}
-nav{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
-nav button{border:1px solid #d6dfeb;background:#fff;color:#183653;border-radius:10px;padding:12px 18px;font-weight:bold;cursor:pointer}
-nav button.active{background:#183653;color:#fff}
-.panel{display:none}.panel.active{display:block}
-h2{margin:0 0 5px;font-size:23px}.sub{margin:0 0 18px;color:#65738a}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.card{background:#fff;border:1px solid #e0e6ef;border-radius:14px;padding:17px;margin-bottom:14px}
-.metric span{display:block;color:#65738a;font-size:13px}.metric strong{display:block;font-size:25px;margin:8px 0;color:#183653}
-.columns{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-h3{margin:0 0 14px;font-size:17px}
-form .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-label{display:block;font-size:12px;font-weight:bold;color:#65738a;margin-bottom:5px}
-input,select{width:100%;padding:11px;border:1px solid #cfd8e5;border-radius:9px;background:#fff;color:#172033;font-size:14px}
-.full{grid-column:1/-1}
-.primary{margin-top:12px;border:0;border-radius:9px;background:#2868d7;color:#fff;padding:11px 16px;font-weight:bold;cursor:pointer}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:10px 7px;border-bottom:1px solid #e7ebf1;text-align:left}th{color:#65738a}
-.del{border:0;background:#fff0f0;color:#b52d3c;border-radius:7px;padding:6px 9px;cursor:pointer}
-.hint{color:#65738a;font-size:12px;line-height:1.5}
-.tag{display:inline-block;background:#eaf1ff;color:#2458a8;border-radius:20px;padding:6px 10px;font-size:12px;font-weight:bold}
-@media(max-width:760px){.cards{grid-template-columns:1fr 1fr}.columns{grid-template-columns:1fr}}
-@media(max-width:480px){.cards{grid-template-columns:1fr 1fr}form .fields{grid-template-columns:1fr}.full{grid-column:auto}h1{font-size:23px}}
+:root{color-scheme:dark;--bg:#0b1220;--surface:#111c2e;--surface2:#17243a;--line:#263750;--text:#edf3fc;--muted:#9aabc2;--blue:#65a5ff;--cyan:#53d6d0;--green:#4bd2a0;--red:#ff7184;--gold:#f2c66d;--shadow:0 12px 34px #0005}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#142846 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{padding:23px max(17px,calc((100% - 1180px)/2));border-bottom:1px solid var(--line);background:#0c1728dd;backdrop-filter:blur(12px)}
+.head{max-width:1180px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#3978d5,#34b7b2);display:grid;place-items:center;font-size:22px;box-shadow:0 8px 20px #2875bd55}h1{font-size:21px;margin:0}header p{margin:2px 0 0;color:var(--muted);font-size:12px}.today{color:var(--muted);font-size:12px}
+main{max-width:1180px;margin:24px auto;padding:0 17px 40px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}.nav button{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:12px;padding:10px 15px;font-weight:700;cursor:pointer}.nav button.active{background:#244d7d;color:#fff;border-color:#3977b9}
+.view{display:none}.view.active{display:block}.intro{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin:4px 0 17px}.intro h2{margin:0;font-size:24px}.intro p{margin:4px 0 0;color:var(--muted)}.tag{display:inline-flex;padding:6px 10px;border-radius:99px;background:#1c3858;color:#a9d1ff;font-size:11px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.card{background:linear-gradient(145deg,#152238,#101a2b);border:1px solid var(--line);border-radius:17px;padding:17px;box-shadow:var(--shadow);min-width:0}.metric .label{font-size:12px;color:var(--muted);font-weight:700}.metric strong{display:block;font-size:26px;margin:8px 0 1px;letter-spacing:-.5px}.metric small{color:var(--muted);font-size:11px}.blue{color:var(--blue)}.green{color:var(--green)}.red{color:var(--red)}.gold{color:var(--gold)}
+.columns{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;margin-top:14px}.card h3{font-size:16px;margin:0 0 13px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{min-width:0}.field.full{grid-column:1/-1}label{display:block;font-size:11px;color:var(--muted);font-weight:800;margin-bottom:5px}input,select,textarea{width:100%;border:1px solid #31445f;border-radius:10px;background:#0c1728;color:var(--text);padding:10px 11px;font:inherit;min-width:0}input:focus,select:focus,textarea:focus{outline:2px solid #4b91e8;outline-offset:1px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.btn{border:0;border-radius:10px;padding:10px 14px;font-weight:800;cursor:pointer}.primary{background:linear-gradient(135deg,#347bd8,#2762b5);color:#fff}.secondary{background:#213550;color:#c9e0ff;border:1px solid #355071}.danger{background:#482532;color:#ffb4be;border:1px solid #78404d;padding:6px 9px;border-radius:8px;cursor:pointer;font-size:11px}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:10px 7px;border-bottom:1px solid #263750;vertical-align:top}th{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.06em}td:last-child{text-align:right;white-space:nowrap}.table-wrap{overflow-x:auto}.empty,.hint{color:var(--muted);font-size:12px}.hint{line-height:1.6;margin:10px 0 0}.bar{height:7px;background:#263750;border-radius:20px;overflow:hidden;margin-top:7px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#4289e8,#53d6d0);border-radius:20px}.subject{margin-bottom:13px}.subject-top{display:flex;justify-content:space-between;gap:8px;font-size:12px}.pill{display:inline-block;border-radius:99px;padding:4px 8px;font-size:10px;font-weight:800}.pill.in{background:#123d37;color:#7ce2bd}.pill.out{background:#482532;color:#ffabb7}.pill.due{background:#47391e;color:#f7d58c}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mini{background:#0e192a;border:1px solid #263750;border-radius:12px;padding:12px}.mini span{display:block;color:var(--muted);font-size:11px}.mini b{font-size:17px}.progressline{display:flex;justify-content:space-between;gap:8px;font-size:12px}.footer{color:var(--muted);font-size:11px;text-align:center;margin:22px 0 0}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.columns{grid-template-columns:1fr}}
+@media(max-width:500px){header{padding:18px 15px}main{padding:0 12px 30px}.grid{gap:8px}.card{padding:13px;border-radius:14px}.metric strong{font-size:22px}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.intro h2{font-size:21px}.nav button{flex:1;padding:10px 8px;font-size:12px}}
 </style>
 </head>
 <body>
-<header><div class="inner"><h1>Meu Painel Pessoal</h1><p>Estudos para ANPD e organização financeira</p></div></header>
+<header><div class="head"><div class="brand"><div class="logo">📘</div><div><h1>Meu Painel</h1><p>ANPD • Estudos e finanças em equilíbrio</p></div></div><div class="today" id="today"></div></div></header>
 <main>
-<nav><button class="active" data-target="studies">📚 Estudos</button><button data-target="money">💰 Finanças</button></nav>
-<section id="studies" class="panel active">
-<h2>Painel de estudos</h2><p class="sub">Especialista em Regulação de Proteção de Dados • meta de 5 horas por dia</p>
-<div class="cards">
-<div class="card metric"><span>Horas estudadas</span><strong id="hoursTotal">0h</strong></div>
-<div class="card metric"><span>Questões resolvidas</span><strong id="questionsTotal">0</strong></div>
-<div class="card metric"><span>Taxa de acertos</span><strong id="accuracyTotal">—</strong></div>
-<div class="card metric"><span>Meta diária</span><strong>5h</strong></div>
+<nav class="nav">
+<button class="active" data-view="home">⌂ Visão geral</button><button data-view="study">📚 Estudos</button><button data-view="finance">💰 Finanças</button><button data-view="cycle">🔁 Ciclo</button>
+</nav>
+
+<section id="home" class="view active">
+<div class="intro"><div><h2>Seu progresso</h2><p>Uma visão rápida dos seus estudos e do seu dinheiro.</p></div><span class="tag">PAINEL PESSOAL</span></div>
+<div class="grid">
+<div class="card metric"><div class="label">Horas estudadas</div><strong class="blue" id="homeHours">0h</strong><small>Acumulado registrado</small></div>
+<div class="card metric"><div class="label">Questões resolvidas</div><strong id="homeQuestions">0</strong><small id="homeAccuracy">Sem taxa de acertos ainda</small></div>
+<div class="card metric"><div class="label">Saldo registrado</div><strong class="green" id="homeBalance">R$ 0,00</strong><small>Receitas menos despesas</small></div>
+<div class="card metric"><div class="label">Dívidas em aberto</div><strong class="gold" id="homeDebt">R$ 0,00</strong><small id="homeDebtCount">0 dívida(s) cadastrada(s)</small></div>
 </div>
 <div class="columns">
-<div class="card"><h3>Registrar estudo</h3>
-<form id="studyForm"><div class="fields">
-<div><label>Data</label><input type="date" id="sDate" required></div>
-<div><label>Matéria</label><input id="sSubject" placeholder="Ex.: LGPD" required></div>
-<div><label>Horas</label><input id="sHours" type="number" min=".1" step=".1" required></div>
-<div><label>Questões</label><input id="sQuestions" type="number" min="0" value="0"></div>
-<div class="full"><label>Acertos</label><input id="sCorrect" type="number" min="0" value="0"></div>
-</div><button class="primary">Salvar estudo</button></form>
+<div class="card"><h3>Meta de estudos</h3><div class="progressline"><span>Meta diária: 5 horas</span><b id="todayStudy">0 / 5h</b></div><div class="bar"><i id="todayBar" style="width:0%"></i></div><p class="hint">Registre suas sessões na área Estudos para acompanhar o avanço diário.</p></div>
+<div class="card"><h3>Próximas revisões</h3><div id="homeRevisions" class="empty">Nenhuma revisão programada. Ao registrar um estudo, o painel agenda revisões em 1, 7 e 30 dias.</div></div>
 </div>
-<div class="card"><h3>Rotina semanal sugerida</h3>
-<table><tr><th>Dia</th><th>Foco sugerido</th></tr>
-<tr><td>Segunda</td><td>Direito Constitucional</td></tr><tr><td>Terça</td><td>Direito Administrativo</td></tr><tr><td>Quarta</td><td>LGPD e proteção de dados</td></tr><tr><td>Quinta</td><td>Regulação e governança</td></tr><tr><td>Sexta</td><td>Administração Pública</td></tr><tr><td>Sábado</td><td>Conhecimentos específicos</td></tr><tr><td>Domingo</td><td>Revisão e simulado</td></tr></table>
-<p class="hint">A lista de matérias é provisória. Ajuste ao edital e à área de especialidade confirmada.</p>
-</div></div>
-<div class="card"><h3>Histórico de estudos</h3><div id="studyHistory" class="hint">Nenhum estudo cadastrado.</div></div>
+<div class="card" style="margin-top:14px"><h3>Resumo financeiro do mês atual</h3><div class="split"><div class="mini"><span>Receitas</span><b class="green" id="homeIncome">R$ 0,00</b></div><div class="mini"><span>Despesas</span><b class="red" id="homeExpenses">R$ 0,00</b></div></div></div>
 </section>
-<section id="money" class="panel">
-<h2>Painel financeiro</h2><p class="sub">Registre receitas, despesas e acompanhe seu saldo.</p>
-<div class="cards">
-<div class="card metric"><span>Receitas</span><strong id="income">R$ 0,00</strong></div>
-<div class="card metric"><span>Despesas</span><strong id="expenses">R$ 0,00</strong></div>
-<div class="card metric"><span>Saldo</span><strong id="balance">R$ 0,00</strong></div>
-<div class="card metric"><span>Lançamentos</span><strong id="entries">0</strong></div>
+
+<section id="study" class="view">
+<div class="intro"><div><h2>Área de estudos</h2><p>Especialista em Regulação de Proteção de Dados • meta de 5h/dia.</p></div><span class="tag">ANPD</span></div>
+<div class="grid">
+<div class="card metric"><div class="label">Horas estudadas</div><strong class="blue" id="studyHours">0h</strong><small>Total registrado</small></div>
+<div class="card metric"><div class="label">Questões</div><strong id="studyQuestions">0</strong><small>Resolvidas</small></div>
+<div class="card metric"><div class="label">Taxa de acertos</div><strong class="green" id="studyAccuracy">—</strong><small>Acertos ÷ questões</small></div>
+<div class="card metric"><div class="label">Sessões</div><strong id="studySessions">0</strong><small>Registros de estudo</small></div>
+</div>
+<div class="columns">
+<div class="card"><h3>Registrar sessão</h3><form id="studyForm"><div class="fields">
+<div class="field"><label>Data</label><input type="date" id="sDate" required></div>
+<div class="field"><label>Matéria</label><input id="sSubject" placeholder="Ex.: LGPD" required></div>
+<div class="field"><label>Horas estudadas</label><input id="sHours" type="number" min=".1" step=".1" required></div>
+<div class="field"><label>Questões resolvidas</label><input id="sQuestions" type="number" min="0" value="0"></div>
+<div class="field full"><label>Acertos</label><input id="sCorrect" type="number" min="0" value="0"></div>
+</div><div class="actions"><button class="btn primary">Salvar sessão</button></div></form><p class="hint">Cada sessão cria lembretes de revisão para 1, 7 e 30 dias depois. O cronograma é uma sugestão; confira sempre as disciplinas do edital vigente.</p></div>
+<div class="card"><h3>Desempenho por matéria</h3><div id="subjectStats" class="empty">Registre estudos para visualizar seu desempenho.</div></div>
+</div>
+<div class="card" style="margin-top:14px"><h3>Revisões programadas</h3><div id="revisionList" class="empty">Nenhuma revisão programada.</div></div>
+<div class="card" style="margin-top:14px"><h3>Histórico de estudos</h3><div class="table-wrap" id="studyHistory"><div class="empty">Nenhuma sessão cadastrada.</div></div></div>
+</section>
+
+<section id="finance" class="view">
+<div class="intro"><div><h2>Área financeira</h2><p>Receitas, despesas, dívidas e metas em um só lugar.</p></div><span class="tag">CONTROLE FINANCEIRO</span></div>
+<div class="grid">
+<div class="card metric"><div class="label">Receitas</div><strong class="green" id="incomeTotal">R$ 0,00</strong><small>Todos os lançamentos</small></div>
+<div class="card metric"><div class="label">Despesas</div><strong class="red" id="expenseTotal">R$ 0,00</strong><small>Todos os lançamentos</small></div>
+<div class="card metric"><div class="label">Saldo</div><strong id="balanceTotal">R$ 0,00</strong><small>Receitas menos despesas</small></div>
+<div class="card metric"><div class="label">Dívidas abertas</div><strong class="gold" id="debtTotal">R$ 0,00</strong><small id="debtItems">0 cadastrada(s)</small></div>
 </div>
 <div class="columns">
 <div class="card"><h3>Novo lançamento</h3><form id="moneyForm"><div class="fields">
-<div><label>Data</label><input type="date" id="mDate" required></div>
-<div><label>Tipo</label><select id="mType"><option value="in">Receita</option><option value="out">Despesa</option></select></div>
-<div><label>Categoria</label><select id="mCategory"><option>Salário</option><option>Moradia</option><option>Alimentação</option><option>Transporte</option><option>Contas</option><option>Saúde</option><option>Educação</option><option>Lazer</option><option>Dívidas</option><option>Outros</option></select></div>
-<div><label>Valor (R$)</label><input type="number" id="mAmount" min=".01" step=".01" required></div>
-<div class="full"><label>Descrição</label><input id="mDescription" required placeholder="Ex.: conta de luz"></div>
-</div><button class="primary">Salvar lançamento</button></form></div>
-<div class="card"><h3>Controle de dívidas</h3><p class="hint">Use a categoria “Dívidas” ao registrar pagamentos. Podemos acrescentar um cadastro separado por banco, parcelas e vencimentos na próxima etapa.</p></div>
+<div class="field"><label>Data</label><input type="date" id="mDate" required></div>
+<div class="field"><label>Tipo</label><select id="mType"><option value="in">Receita</option><option value="out">Despesa</option></select></div>
+<div class="field"><label>Categoria</label><select id="mCategory"><option>Salário</option><option>Moradia</option><option>Alimentação</option><option>Transporte</option><option>Contas</option><option>Saúde</option><option>Educação</option><option>Lazer</option><option>Dívidas</option><option>Outros</option></select></div>
+<div class="field"><label>Valor (R$)</label><input type="number" id="mAmount" min=".01" step=".01" required></div>
+<div class="field full"><label>Descrição</label><input id="mDescription" required placeholder="Ex.: conta de energia"></div>
+</div><div class="actions"><button class="btn primary">Salvar lançamento</button></div></form></div>
+<div class="card"><h3>Cadastrar dívida</h3><form id="debtForm"><div class="fields">
+<div class="field"><label>Banco / credor</label><input id="dCreditor" required placeholder="Ex.: Banco X"></div>
+<div class="field"><label>Descrição</label><input id="dName" required placeholder="Ex.: cartão de crédito"></div>
+<div class="field"><label>Valor total (R$)</label><input type="number" id="dAmount" min=".01" step=".01" required></div>
+<div class="field"><label>Valor já pago (R$)</label><input type="number" id="dPaid" min="0" step=".01" value="0"></div>
+<div class="field full"><label>Próximo vencimento</label><input type="date" id="dDue"></div>
+</div><div class="actions"><button class="btn primary">Salvar dívida</button></div></form></div>
 </div>
-<div class="card"><h3>Histórico financeiro</h3><div id="moneyHistory" class="hint">Nenhum lançamento cadastrado.</div></div>
+<div class="columns">
+<div class="card"><h3>Histórico financeiro</h3><div class="table-wrap" id="moneyHistory"><div class="empty">Nenhum lançamento cadastrado.</div></div></div>
+<div class="card"><h3>Minhas dívidas</h3><div class="table-wrap" id="debtHistory"><div class="empty">Nenhuma dívida cadastrada.</div></div></div>
+</div>
 </section>
 
-<div class="card" style="margin-top:14px">
-<h3>Backup dos seus dados</h3>
-<p class="hint">Os registros ficam salvos neste aparelho e neste navegador. Exporte uma cópia de segurança regularmente, principalmente antes de limpar os dados do navegador ou trocar de celular.</p>
-<div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:10px">
-<button class="primary" type="button" id="exportBackup">Baixar backup</button>
-<button class="primary" type="button" id="importButton">Restaurar backup</button>
-<input type="file" id="importFile" accept="application/json,.json" style="display:none">
+
+<section id="cycle" class="view">
+<div class="intro"><div><h2>Ciclo de estudos</h2><p>Monte uma sequência flexível e avance para a próxima matéria ao concluir cada bloco.</p></div><span class="tag">SEQUÊNCIA CONTÍNUA</span></div>
+<div class="grid">
+<div class="card metric"><div class="label">Matérias no ciclo</div><strong class="blue" id="cycleSubjectsCount">0</strong><small>Cadastradas</small></div>
+<div class="card metric"><div class="label">Tempo planejado</div><strong id="cyclePlanned">0h</strong><small>Por volta completa</small></div>
+<div class="card metric"><div class="label">Blocos concluídos</div><strong class="green" id="cycleDone">0</strong><small>Neste ciclo</small></div>
+<div class="card metric"><div class="label">Próxima matéria</div><strong class="gold" id="cycleNext" style="font-size:19px">—</strong><small id="cycleNextTime">Cadastre matérias</small></div>
 </div>
-<p class="hint" id="storageStatus" aria-live="polite">Verificando armazenamento local…</p>
+<div class="columns">
+<div class="card"><h3>Adicionar matéria ao ciclo</h3><form id="cycleForm"><div class="fields">
+<div class="field full"><label>Matéria</label><input id="cSubject" placeholder="Ex.: Direito Administrativo" required></div>
+<div class="field"><label>Duração do bloco (minutos)</label><input id="cMinutes" type="number" min="10" max="240" step="5" value="60" required></div>
+<div class="field"><label>Ordem no ciclo</label><input id="cOrder" type="number" min="1" step="1" placeholder="Automática"></div>
+</div><div class="actions"><button class="btn primary">Adicionar ao ciclo</button></div></form><p class="hint">Dica: distribua o tempo conforme suas prioridades e o edital vigente. O ciclo continua do ponto em que você parou.</p></div>
+<div class="card"><h3>Próximo bloco</h3><div id="cycleCurrent" class="mini"><span>Próxima matéria</span><b>Adicione matérias ao ciclo</b></div><div class="actions"><button class="btn primary" id="cycleComplete" type="button" disabled>Concluir bloco e avançar</button><button class="btn secondary" id="cycleReset" type="button">Reiniciar ciclo</button></div><p class="hint">Ao concluir, o painel registra o bloco e avança automaticamente para a próxima matéria.</p></div>
 </div>
-<p class="hint">Os dados são guardados localmente neste aparelho e navegador. Não limpe os dados do navegador sem antes guardar uma cópia.</p>
+<div class="card" style="margin-top:14px"><h3>Minha sequência</h3><div class="table-wrap" id="cycleList"><div class="empty">Nenhuma matéria cadastrada no ciclo.</div></div></div>
+<div class="card" style="margin-top:14px"><h3>Notificações e lembretes</h3>
+<p class="hint">Ative as notificações para receber avisos de revisão e lembretes de estudo. No Android, permita as notificações quando o Chrome perguntar e mantenha o aplicativo instalado.</p>
+<div class="fields" style="margin-top:12px">
+<div class="field"><label>Horário diário do lembrete</label><input type="time" id="notifyTime" value="08:00"></div>
+<div class="field"><label>Notificações</label><select id="notifyEnabled"><option value="off">Desativadas</option><option value="on">Ativadas</option></select></div>
+<div class="field"><label>Avisar sobre dívidas</label><select id="debtNoticeDays"><option value="0">No dia do vencimento</option><option value="1">1 dia antes</option><option value="3" selected>3 dias antes</option><option value="7">7 dias antes</option></select></div>
+</div>
+<div class="actions"><button class="btn primary" id="enableNotifications" type="button">Ativar notificações no celular</button><button class="btn secondary" id="testNotification" type="button">Testar notificação</button></div>
+<p class="hint" id="notifyStatus" aria-live="polite">As notificações dependem da permissão do navegador.</p>
+<p class="hint">💰 Lembretes de dívidas • 🎯 Meta diária de 5 horas batida • 🏆 Celebração de metas alcançadas.</p>
+<p class="hint"><b>Limitação importante:</b> esta versão verifica os horários quando o painel está aberto ou é reaberto. Para notificações garantidas com o aplicativo totalmente fechado, é necessário configurar um serviço de notificações push na nuvem.</p>
+</div>
+</section>
+
+<div class="card" style="margin-top:14px"><h3>Backup e segurança dos dados</h3><p class="hint">Os dados antigos de estudos e finanças são mantidos. Faça backup regularmente para não perder informações ao trocar de celular ou limpar os dados do navegador.</p><div class="actions"><button class="btn secondary" id="exportBackup" type="button">⬇ Baixar backup</button><button class="btn secondary" id="importButton" type="button">↥ Restaurar backup</button><input type="file" id="importFile" accept="application/json,.json" hidden></div><p class="hint" id="storageStatus">Dados armazenados localmente neste navegador.</p></div>
+<div class="footer">Meu Painel • Versão 2.0 • Armazenamento local neste aparelho</div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const today=new Date(), localDate=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
-$('sDate').value=localDate;$('mDate').value=localDate;
-let study=JSON.parse(localStorage.getItem('anpd_study_v2')||'[]');
-let money=JSON.parse(localStorage.getItem('anpd_money_v2')||'[]');
-const brl=n=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.target));}));
-$('studyForm').addEventListener('submit',e=>{e.preventDefault();let q=Number($('sQuestions').value),c=Number($('sCorrect').value);if(c>q){alert('Acertos não podem superar o número de questões.');return;}study.unshift({id:Date.now(),date:$('sDate').value,subject:$('sSubject').value,hours:Number($('sHours').value),questions:q,correct:c});localStorage.setItem('anpd_study_v2',JSON.stringify(study));e.target.reset();$('sDate').value=localDate;$('sQuestions').value=0;$('sCorrect').value=0;render();});
-$('moneyForm').addEventListener('submit',e=>{e.preventDefault();money.unshift({id:Date.now(),date:$('mDate').value,type:$('mType').value,category:$('mCategory').value,amount:Number($('mAmount').value),description:$('mDescription').value});localStorage.setItem('anpd_money_v2',JSON.stringify(money));e.target.reset();$('mDate').value=localDate;render();});
-function delStudy(id){if(confirm('Excluir este estudo?')){study=study.filter(x=>x.id!==id);localStorage.setItem('anpd_study_v2',JSON.stringify(study));render();}}
-function delMoney(id){if(confirm('Excluir este lançamento?')){money=money.filter(x=>x.id!==id);localStorage.setItem('anpd_money_v2',JSON.stringify(money));render();}}
-function render(){
-let h=study.reduce((a,x)=>a+x.hours,0),q=study.reduce((a,x)=>a+x.questions,0),c=study.reduce((a,x)=>a+x.correct,0);
-$('hoursTotal').textContent=h.toLocaleString('pt-BR')+'h';$('questionsTotal').textContent=q;$('accuracyTotal').textContent=q?(c/q*100).toFixed(1).replace('.',',')+'%':'—';
-$('studyHistory').innerHTML=study.length?'<table><tr><th>Data</th><th>Matéria</th><th>Horas</th><th>Questões</th><th>Acertos</th><th></th></tr>'+study.map(x=>`<tr><td>${new Date(x.date+'T12:00:00').toLocaleDateString('pt-BR')}</td><td>${safe(x.subject)}</td><td>${x.hours}</td><td>${x.questions}</td><td>${x.correct}</td><td><button class="del" onclick="delStudy(${x.id})">Excluir</button></td></tr>`).join('')+'</table>':'Nenhum estudo cadastrado.';
-let i=money.filter(x=>x.type==='in').reduce((a,x)=>a+x.amount,0),o=money.filter(x=>x.type==='out').reduce((a,x)=>a+x.amount,0);
-$('income').textContent=brl(i);$('expenses').textContent=brl(o);$('balance').textContent=brl(i-o);$('entries').textContent=money.length;
-$('moneyHistory').innerHTML=money.length?'<table><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Tipo</th><th>Valor</th><th></th></tr>'+money.map(x=>`<tr><td>${new Date(x.date+'T12:00:00').toLocaleDateString('pt-BR')}</td><td>${safe(x.description)}</td><td>${safe(x.category)}</td><td>${x.type==='in'?'Receita':'Despesa'}</td><td>${brl(x.amount)}</td><td><button class="del" onclick="delMoney(${x.id})">Excluir</button></td></tr>`).join('')+'</table>':'Nenhum lançamento cadastrado.';
+const localISO=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+const today=localISO();$('today').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'});
+$('sDate').value=today;$('mDate').value=today;
+const read=(key, fallback=[])=>{try{return JSON.parse(localStorage.getItem(key)||JSON.stringify(fallback))}catch{return fallback}};
+let studies=read('anpd_study_v2'), finances=read('anpd_money_v2'), debts=read('anpd_debts_v1'), revisions=read('anpd_revisions_v1');
+let studyCycle=read('anpd_cycle_v1'), cycleIndex=+(localStorage.getItem('anpd_cycle_index_v1')||0), cycleDone=+(localStorage.getItem('anpd_cycle_done_v1')||0);
+const persist=()=>{localStorage.setItem('anpd_study_v2',JSON.stringify(studies));localStorage.setItem('anpd_money_v2',JSON.stringify(finances));localStorage.setItem('anpd_debts_v1',JSON.stringify(debts));localStorage.setItem('anpd_revisions_v1',JSON.stringify(revisions));localStorage.setItem('anpd_cycle_v1',JSON.stringify(studyCycle));localStorage.setItem('anpd_cycle_index_v1',String(cycleIndex));localStorage.setItem('anpd_cycle_done_v1',String(cycleDone))};
+const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dateBR=s=>s?new Date(s+'T12:00:00').toLocaleDateString('pt-BR'):'—';
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===b.dataset.view))}));
+function addDays(date,n){let d=new Date(date+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+$('studyForm').addEventListener('submit',e=>{e.preventDefault();let q=+$('sQuestions').value,c=+$('sCorrect').value;if(c>q){alert('Acertos não podem ser maiores que questões.');return}let id=Date.now(),date=$('sDate').value,subject=$('sSubject').value.trim();studies.unshift({id,date,subject,hours:+$('sHours').value,questions:q,correct:c});[1,7,30].forEach(n=>revisions.push({id:id+'-'+n,studyId:id,subject,due:addDays(date,n),interval:n,done:false}));persist();e.target.reset();$('sDate').value=today;$('sQuestions').value=0;$('sCorrect').value=0;render()});
+$('moneyForm').addEventListener('submit',e=>{e.preventDefault();finances.unshift({id:Date.now(),date:$('mDate').value,type:$('mType').value,category:$('mCategory').value,amount:+$('mAmount').value,description:$('mDescription').value.trim()});persist();e.target.reset();$('mDate').value=today;render()});
+$('debtForm').addEventListener('submit',e=>{e.preventDefault();let amount=+$('dAmount').value,paid=+$('dPaid').value;if(paid>amount){alert('O valor pago não pode superar o valor total.');return}debts.unshift({id:Date.now(),creditor:$('dCreditor').value.trim(),name:$('dName').value.trim(),amount,paid,due:$('dDue').value});persist();e.target.reset();$('dPaid').value=0;render()});
+function delItem(type,id){if(!confirm('Excluir este registro?'))return;if(type==='study')studies=studies.filter(x=>x.id!==id);if(type==='money')finances=finances.filter(x=>x.id!==id);if(type==='debt')debts=debts.filter(x=>x.id!==id);persist();render()}
+function completeRevision(id){let r=revisions.find(x=>String(x.id)===String(id));if(r){r.done=true;persist();render()}}
+
+$('cycleForm').addEventListener('submit',e=>{e.preventDefault();const subject=$('cSubject').value.trim(),minutes=+$('cMinutes').value;let order=+$('cOrder').value;if(!subject||minutes<10)return;if(!order)order=studyCycle.length?Math.max(...studyCycle.map(x=>x.order))+1:1;studyCycle.push({id:Date.now(),subject,minutes,order});studyCycle.sort((a,b)=>a.order-b.order);persist();e.target.reset();$('cMinutes').value=60;render()});
+$('cycleComplete').addEventListener('click',()=>{if(!studyCycle.length)return;const item=studyCycle[cycleIndex%studyCycle.length];if(!item)return;cycleDone++;cycleIndex=(cycleIndex+1)%studyCycle.length;persist();render();});
+$('cycleReset').addEventListener('click',()=>{if(!confirm('Reiniciar a posição do ciclo para a primeira matéria? O histórico de estudos não será apagado.'))return;cycleIndex=0;cycleDone=0;persist();render()});
+function removeCycle(id){if(!confirm('Remover esta matéria do ciclo?'))return;studyCycle=studyCycle.filter(x=>x.id!==id);if(cycleIndex>=studyCycle.length)cycleIndex=0;persist();render()}
+function renderCycle(){
+const total=studyCycle.reduce((a,x)=>a+(+x.minutes||0),0),current=studyCycle.length?studyCycle[cycleIndex%studyCycle.length]:null;
+$('cycleSubjectsCount').textContent=studyCycle.length;$('cyclePlanned').textContent=(total/60).toLocaleString('pt-BR',{maximumFractionDigits:1})+'h';$('cycleDone').textContent=cycleDone;$('cycleNext').textContent=current?current.subject:'—';$('cycleNextTime').textContent=current?current.minutes+' minutos':'Cadastre matérias';
+$('cycleCurrent').innerHTML=current?`<span>Próxima matéria • posição ${(cycleIndex%studyCycle.length)+1} de ${studyCycle.length}</span><b>${esc(current.subject)}</b><span>${current.minutes} minutos planejados</span>`:'<span>Próxima matéria</span><b>Adicione matérias ao ciclo</b>';
+$('cycleComplete').disabled=!current;
+$('cycleList').innerHTML=studyCycle.length?'<table><tr><th>Ordem</th><th>Matéria</th><th>Duração</th><th></th></tr>'+studyCycle.map((x,i)=>`<tr><td>${i+1}${i===cycleIndex?' • Próxima':''}</td><td>${esc(x.subject)}</td><td>${x.minutes} min</td><td><button class="danger" onclick="removeCycle(${x.id})">Remover</button></td></tr>`).join('')+'</table>':'<div class="empty">Nenhuma matéria cadastrada no ciclo.</div>';
 }
+function notifyStatus(msg){$('notifyStatus').textContent=msg}
+$('enableNotifications').addEventListener('click',async()=>{if(!('Notification'in window)){notifyStatus('Este navegador não oferece suporte a notificações.');return}try{const p=await Notification.requestPermission();if(p==='granted'){$('notifyEnabled').value='on';localStorage.setItem('anpd_notify_enabled_v1','on');notifyStatus('Permissão concedida! Configure o horário do lembrete e mantenha o painel acessível.');checkScheduledNotices()}else notifyStatus('Permissão não concedida. Verifique as configurações de notificações do Chrome no Android.')}catch(e){notifyStatus('Não foi possível solicitar permissão neste navegador.')}});
+$('notifyEnabled').value=localStorage.getItem('anpd_notify_enabled_v1')||'off';
+$('notifyTime').value=localStorage.getItem('anpd_notify_time_v1')||'08:00';
+$('debtNoticeDays').value=localStorage.getItem('anpd_debt_notice_days_v1')||'3';
+$('debtNoticeDays').addEventListener('change',()=>{localStorage.setItem('anpd_debt_notice_days_v1',$('debtNoticeDays').value)});
+$('notifyEnabled').addEventListener('change',()=>{localStorage.setItem('anpd_notify_enabled_v1',$('notifyEnabled').value);checkScheduledNotices()});
+$('notifyTime').addEventListener('change',()=>localStorage.setItem('anpd_notify_time_v1',$('notifyTime').value));
+$('testNotification').addEventListener('click',async()=>{if(!('Notification'in window)){notifyStatus('Notificações não são suportadas neste navegador.');return}if(Notification.permission!=='granted'){notifyStatus('Primeiro toque em “Ativar notificações no celular”.');return}showNotice('Meu Painel','Notificações ativadas. Seus lembretes aparecerão quando o painel puder verificar os horários.');notifyStatus('Notificação de teste enviada.')});
+function showNotice(title,body){if('serviceWorker'in navigator&&navigator.serviceWorker.controller){navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,{body,icon:'./icons/icon-192.png',badge:'./icons/icon-192.png'})).catch(()=>new Notification(title,{body}))}else new Notification(title,{body})}
+function checkScheduledNotices(){
+ if(!('Notification'in window)||Notification.permission!=='granted'||localStorage.getItem('anpd_notify_enabled_v1')!=='on')return;
+ const now=new Date(),date=localISO(),time=now.toTimeString().slice(0,5),last=localStorage.getItem('anpd_last_daily_notice_v1');
+ if(time>= (localStorage.getItem('anpd_notify_time_v1')||'08:00') && last!==date){showNotice('Hora de estudar!','Seu lembrete diário chegou. Abra o Meu Painel e avance no seu ciclo de estudos.');localStorage.setItem('anpd_last_daily_notice_v1',date)}
+ const due=revisions.filter(r=>!r.done&&r.due<=date);
+ const sent=read('anpd_revision_notices_v1',[]);
+ due.forEach(r=>{if(!sent.includes(String(r.id))){showNotice('📚 Revisão programada',`Está na hora de revisar ${r.subject} (${r.interval} dia(s)).`);sent.push(String(r.id))}});
+ localStorage.setItem('anpd_revision_notices_v1',JSON.stringify(sent));
+
+ // Debt reminders: notify once per debt and reminder date, with a money emoji.
+ const lead=+$('debtNoticeDays').value;
+ localStorage.setItem('anpd_debt_notice_days_v1',String(lead));
+ const debtSent=read('anpd_debt_notices_v1',[]);
+ debts.forEach(d=>{
+   const remaining=Math.max(0,(+d.amount||0)-(+d.paid||0));
+   if(!d.due||remaining<=0)return;
+   const remindOn=addDays(d.due,-lead);
+   const key=String(d.id)+'-'+remindOn;
+   if(date>=remindOn&&!debtSent.includes(key)){
+     showNotice('💰 Lembrete de dívida',`${d.creditor}: ${d.name}. Restante ${money(remaining)}. Vencimento: ${dateBR(d.due)}.`);
+     debtSent.push(key);
+   }
+ });
+ localStorage.setItem('anpd_debt_notices_v1',JSON.stringify(debtSent));
+
+ // Celebrate the daily 5-hour study target once per day.
+ const hoursToday=studies.filter(s=>s.date===date).reduce((sum,s)=>sum+(+s.hours||0),0);
+ const goalSent=localStorage.getItem('anpd_study_goal_notice_v1');
+ if(hoursToday>=5&&goalSent!==date){
+   showNotice('🎯🏆 Meta batida!',`Parabéns! Você completou ${hoursToday.toLocaleString('pt-BR')} horas de estudo hoje. Continue firme!`);
+   localStorage.setItem('anpd_study_goal_notice_v1',date);
+ }
+}
+checkScheduledNotices();setInterval(checkScheduledNotices,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkScheduledNotices()});
+
+function render(){
+renderCycle();
+const totalH=studies.reduce((a,x)=>a+(+x.hours||0),0),totalQ=studies.reduce((a,x)=>a+(+x.questions||0),0),totalC=studies.reduce((a,x)=>a+(+x.correct||0),0),acc=totalQ?totalC/totalQ*100:0;
+const inc=finances.filter(x=>x.type==='in').reduce((a,x)=>a+(+x.amount||0),0),out=finances.filter(x=>x.type==='out').reduce((a,x)=>a+(+x.amount||0),0),bal=inc-out;
+const openDebt=debts.reduce((a,x)=>a+Math.max(0,(+x.amount||0)-(+x.paid||0)),0);
+$('homeHours').textContent=totalH.toLocaleString('pt-BR')+'h';$('homeQuestions').textContent=totalQ;$('homeAccuracy').textContent=totalQ?acc.toFixed(1).replace('.',',')+'% de acertos':'Sem taxa de acertos ainda';$('homeBalance').textContent=money(bal);$('homeDebt').textContent=money(openDebt);$('homeDebtCount').textContent=debts.length+' dívida(s) cadastrada(s)';
+const todayHours=studies.filter(x=>x.date===today).reduce((a,x)=>a+(+x.hours||0),0);$('todayStudy').textContent=todayHours.toLocaleString('pt-BR')+' / 5h';$('todayBar').style.width=Math.min(100,todayHours/5*100)+'%';
+const upcoming=revisions.filter(x=>!x.done).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,4);$('homeRevisions').innerHTML=upcoming.length?upcoming.map(x=>`<div class="subject-top" style="margin:8px 0"><span>${esc(x.subject)} • ${x.interval} dia(s)</span><b>${dateBR(x.due)}</b></div>`).join(''):'Nenhuma revisão pendente.';
+$('homeIncome').textContent=money(inc);$('homeExpenses').textContent=money(out);
+$('studyHours').textContent=totalH.toLocaleString('pt-BR')+'h';$('studyQuestions').textContent=totalQ;$('studyAccuracy').textContent=totalQ?acc.toFixed(1).replace('.',',')+'%':'—';$('studySessions').textContent=studies.length;
+const groups={};studies.forEach(x=>{let g=groups[x.subject]??={hours:0,q:0,c:0};g.hours+=+x.hours||0;g.q+=+x.questions||0;g.c+=+x.correct||0});
+let gs=Object.entries(groups).sort((a,b)=>b[1].hours-a[1].hours),maxH=Math.max(1,...gs.map(x=>x[1].hours));
+$('subjectStats').innerHTML=gs.length?gs.map(([s,g])=>`<div class="subject"><div class="subject-top"><b>${esc(s)}</b><span>${g.hours.toLocaleString('pt-BR')}h • ${g.q?((g.c/g.q)*100).toFixed(0)+'% acertos':'sem questões'}</span></div><div class="bar"><i style="width:${Math.max(3,g.hours/maxH*100)}%"></i></div></div>`).join(''):'Registre estudos para visualizar seu desempenho.';
+let revs=revisions.filter(x=>!x.done).sort((a,b)=>a.due.localeCompare(b.due));$('revisionList').innerHTML=revs.length?'<div class="table-wrap"><table><tr><th>Matéria</th><th>Intervalo</th><th>Data</th><th></th></tr>'+revs.map(x=>`<tr><td>${esc(x.subject)}</td><td>${x.interval} dia(s)</td><td>${dateBR(x.due)}</td><td><button class="btn secondary" style="padding:6px 8px;font-size:10px" onclick="completeRevision('${x.id}')">Concluir</button></td></tr>`).join('')+'</table></div>':'Nenhuma revisão pendente.';
+$('studyHistory').innerHTML=studies.length?'<table><tr><th>Data</th><th>Matéria</th><th>Horas</th><th>Questões</th><th>Acertos</th><th></th></tr>'+studies.map(x=>`<tr><td>${dateBR(x.date)}</td><td>${esc(x.subject)}</td><td>${x.hours}h</td><td>${x.questions||0}</td><td>${x.correct||0}</td><td><button class="danger" onclick="delItem('study',${x.id})">Excluir</button></td></tr>`).join('')+'</table>':'<div class="empty">Nenhuma sessão cadastrada.</div>';
+$('incomeTotal').textContent=money(inc);$('expenseTotal').textContent=money(out);$('balanceTotal').textContent=money(bal);$('balanceTotal').className=bal<0?'red':'green';$('debtTotal').textContent=money(openDebt);$('debtItems').textContent=debts.length+' cadastrada(s)';
+$('moneyHistory').innerHTML=finances.length?'<table><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Tipo</th><th>Valor</th><th></th></tr>'+finances.map(x=>`<tr><td>${dateBR(x.date)}</td><td>${esc(x.description)}</td><td>${esc(x.category)}</td><td><span class="pill ${x.type==='in'?'in':'out'}">${x.type==='in'?'Receita':'Despesa'}</span></td><td>${money(x.amount)}</td><td><button class="danger" onclick="delItem('money',${x.id})">Excluir</button></td></tr>`).join('')+'</table>':'<div class="empty">Nenhum lançamento cadastrado.</div>';
+$('debtHistory').innerHTML=debts.length?'<table><tr><th>Credor / dívida</th><th>Restante</th><th>Vencimento</th><th></th></tr>'+debts.map(x=>`<tr><td><b>${esc(x.creditor)}</b><br>${esc(x.name)}<br><small style="color:var(--muted)">Pago: ${money(x.paid)}</small></td><td>${money(Math.max(0,x.amount-x.paid))}</td><td>${dateBR(x.due)}</td><td><button class="danger" onclick="delItem('debt',${x.id})">Excluir</button></td></tr>`).join('')+'</table>':'<div class="empty">Nenhuma dívida cadastrada.</div>';
+}
+$('exportBackup').addEventListener('click',()=>{let data={app:'Meu Painel ANPD',version:2,exportedAt:new Date().toISOString(),study:studies,money:finances,debts,revisions,cycle:studyCycle,cycleIndex,cycleDone};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='backup-meu-painel-anpd.json';a.click();URL.revokeObjectURL(url)});
+$('importButton').addEventListener('click',()=>$('importFile').click());
+$('importFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.study)||!Array.isArray(d.money))throw 0;if(!confirm('Restaurar backup? Os dados atuais serão substituídos.'))return;studies=d.study;finances=d.money;debts=Array.isArray(d.debts)?d.debts:[];revisions=Array.isArray(d.revisions)?d.revisions:[];studyCycle=Array.isArray(d.cycle)?d.cycle:[];cycleIndex=+(d.cycleIndex||0);cycleDone=+(d.cycleDone||0);persist();render();alert('Backup restaurado!')}catch{alert('Arquivo de backup inválido.')}e.target.value=''});
+if(navigator.storage?.persist){navigator.storage.persist().then(ok=>{$('storageStatus').textContent=ok?'Armazenamento persistente concedido pelo navegador.':'Armazenamento local ativo. Faça backups frequentes.'}).catch(()=>{})}
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 render();
 </script>
-
-<script>
-// PWA: cache dos arquivos para abrir o painel sem internet depois da primeira visita.
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
-}
-
-// Solicita ao navegador proteção contra limpeza automática do armazenamento.
-(async () => {
-  const status = document.getElementById('storageStatus');
-  try {
-    if (navigator.storage && navigator.storage.persist) {
-      const already = await navigator.storage.persisted();
-      const granted = already || await navigator.storage.persist();
-      status.textContent = granted
-        ? 'Armazenamento persistente ativado pelo navegador neste aparelho.'
-        : 'O navegador pode liberar espaço e apagar dados pouco usados. Faça backups regulares.';
-    } else {
-      status.textContent = 'Armazenamento local ativo. Faça backups regulares.';
-    }
-  } catch (_) {
-    status.textContent = 'Armazenamento local ativo. Faça backups regulares.';
-  }
-})();
-
-document.getElementById('exportBackup').addEventListener('click', () => {
-  const payload = {
-    app: 'Meu Painel ANPD',
-    version: 1,
-    exportedAt: new Date().toISOString(),
-    study: JSON.parse(localStorage.getItem('anpd_study_v2') || '[]'),
-    money: JSON.parse(localStorage.getItem('anpd_money_v2') || '[]')
-  };
-  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'backup-meu-painel-anpd.json';
-  a.click();
-  URL.revokeObjectURL(url);
-});
-document.getElementById('importButton').addEventListener('click', () => document.getElementById('importFile').click());
-document.getElementById('importFile').addEventListener('change', async (event) => {
-  const file = event.target.files && event.target.files[0];
-  if (!file) return;
-  try {
-    const data = JSON.parse(await file.text());
-    if (!data || !Array.isArray(data.study) || !Array.isArray(data.money)) throw new Error('Formato inválido');
-    if (!confirm('Restaurar este backup? Os dados atuais de estudos e finanças serão substituídos.')) return;
-    localStorage.setItem('anpd_study_v2', JSON.stringify(data.study));
-    localStorage.setItem('anpd_money_v2', JSON.stringify(data.money));
-    location.reload();
-  } catch (_) {
-    alert('Não foi possível restaurar. Selecione um backup JSON válido deste painel.');
-  } finally {
-    event.target.value = '';
-  }
-});
-</script>
-
 </body></html>
