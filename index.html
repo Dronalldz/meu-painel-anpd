@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#183653">
+<meta name="description" content="Painel pessoal de estudos para ANPD e controle financeiro.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Painel Pessoal | Estudos e Finanças</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fb;color:#172033;font:15px Arial, sans-serif}
+header{background:#183653;color:#fff;padding:26px 20px}
+header .inner,main{max-width:1100px;margin:auto}
+h1{margin:0 0 7px;font-size:27px}header p{margin:0;color:#d9e6f2}
+main{padding:22px 16px}
+nav{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+nav button{border:1px solid #d6dfeb;background:#fff;color:#183653;border-radius:10px;padding:12px 18px;font-weight:bold;cursor:pointer}
+nav button.active{background:#183653;color:#fff}
+.panel{display:none}.panel.active{display:block}
+h2{margin:0 0 5px;font-size:23px}.sub{margin:0 0 18px;color:#65738a}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.card{background:#fff;border:1px solid #e0e6ef;border-radius:14px;padding:17px;margin-bottom:14px}
+.metric span{display:block;color:#65738a;font-size:13px}.metric strong{display:block;font-size:25px;margin:8px 0;color:#183653}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+h3{margin:0 0 14px;font-size:17px}
+form .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:12px;font-weight:bold;color:#65738a;margin-bottom:5px}
+input,select{width:100%;padding:11px;border:1px solid #cfd8e5;border-radius:9px;background:#fff;color:#172033;font-size:14px}
+.full{grid-column:1/-1}
+.primary{margin-top:12px;border:0;border-radius:9px;background:#2868d7;color:#fff;padding:11px 16px;font-weight:bold;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:10px 7px;border-bottom:1px solid #e7ebf1;text-align:left}th{color:#65738a}
+.del{border:0;background:#fff0f0;color:#b52d3c;border-radius:7px;padding:6px 9px;cursor:pointer}
+.hint{color:#65738a;font-size:12px;line-height:1.5}
+.tag{display:inline-block;background:#eaf1ff;color:#2458a8;border-radius:20px;padding:6px 10px;font-size:12px;font-weight:bold}
+@media(max-width:760px){.cards{grid-template-columns:1fr 1fr}.columns{grid-template-columns:1fr}}
+@media(max-width:480px){.cards{grid-template-columns:1fr 1fr}form .fields{grid-template-columns:1fr}.full{grid-column:auto}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<header><div class="inner"><h1>Meu Painel Pessoal</h1><p>Estudos para ANPD e organização financeira</p></div></header>
+<main>
+<nav><button class="active" data-target="studies">📚 Estudos</button><button data-target="money">💰 Finanças</button></nav>
+<section id="studies" class="panel active">
+<h2>Painel de estudos</h2><p class="sub">Especialista em Regulação de Proteção de Dados • meta de 5 horas por dia</p>
+<div class="cards">
+<div class="card metric"><span>Horas estudadas</span><strong id="hoursTotal">0h</strong></div>
+<div class="card metric"><span>Questões resolvidas</span><strong id="questionsTotal">0</strong></div>
+<div class="card metric"><span>Taxa de acertos</span><strong id="accuracyTotal">—</strong></div>
+<div class="card metric"><span>Meta diária</span><strong>5h</strong></div>
+</div>
+<div class="columns">
+<div class="card"><h3>Registrar estudo</h3>
+<form id="studyForm"><div class="fields">
+<div><label>Data</label><input type="date" id="sDate" required></div>
+<div><label>Matéria</label><input id="sSubject" placeholder="Ex.: LGPD" required></div>
+<div><label>Horas</label><input id="sHours" type="number" min=".1" step=".1" required></div>
+<div><label>Questões</label><input id="sQuestions" type="number" min="0" value="0"></div>
+<div class="full"><label>Acertos</label><input id="sCorrect" type="number" min="0" value="0"></div>
+</div><button class="primary">Salvar estudo</button></form>
+</div>
+<div class="card"><h3>Rotina semanal sugerida</h3>
+<table><tr><th>Dia</th><th>Foco sugerido</th></tr>
+<tr><td>Segunda</td><td>Direito Constitucional</td></tr><tr><td>Terça</td><td>Direito Administrativo</td></tr><tr><td>Quarta</td><td>LGPD e proteção de dados</td></tr><tr><td>Quinta</td><td>Regulação e governança</td></tr><tr><td>Sexta</td><td>Administração Pública</td></tr><tr><td>Sábado</td><td>Conhecimentos específicos</td></tr><tr><td>Domingo</td><td>Revisão e simulado</td></tr></table>
+<p class="hint">A lista de matérias é provisória. Ajuste ao edital e à área de especialidade confirmada.</p>
+</div></div>
+<div class="card"><h3>Histórico de estudos</h3><div id="studyHistory" class="hint">Nenhum estudo cadastrado.</div></div>
+</section>
+<section id="money" class="panel">
+<h2>Painel financeiro</h2><p class="sub">Registre receitas, despesas e acompanhe seu saldo.</p>
+<div class="cards">
+<div class="card metric"><span>Receitas</span><strong id="income">R$ 0,00</strong></div>
+<div class="card metric"><span>Despesas</span><strong id="expenses">R$ 0,00</strong></div>
+<div class="card metric"><span>Saldo</span><strong id="balance">R$ 0,00</strong></div>
+<div class="card metric"><span>Lançamentos</span><strong id="entries">0</strong></div>
+</div>
+<div class="columns">
+<div class="card"><h3>Novo lançamento</h3><form id="moneyForm"><div class="fields">
+<div><label>Data</label><input type="date" id="mDate" required></div>
+<div><label>Tipo</label><select id="mType"><option value="in">Receita</option><option value="out">Despesa</option></select></div>
+<div><label>Categoria</label><select id="mCategory"><option>Salário</option><option>Moradia</option><option>Alimentação</option><option>Transporte</option><option>Contas</option><option>Saúde</option><option>Educação</option><option>Lazer</option><option>Dívidas</option><option>Outros</option></select></div>
+<div><label>Valor (R$)</label><input type="number" id="mAmount" min=".01" step=".01" required></div>
+<div class="full"><label>Descrição</label><input id="mDescription" required placeholder="Ex.: conta de luz"></div>
+</div><button class="primary">Salvar lançamento</button></form></div>
+<div class="card"><h3>Controle de dívidas</h3><p class="hint">Use a categoria “Dívidas” ao registrar pagamentos. Podemos acrescentar um cadastro separado por banco, parcelas e vencimentos na próxima etapa.</p></div>
+</div>
+<div class="card"><h3>Histórico financeiro</h3><div id="moneyHistory" class="hint">Nenhum lançamento cadastrado.</div></div>
+</section>
+
+<div class="card" style="margin-top:14px">
+<h3>Backup dos seus dados</h3>
+<p class="hint">Os registros ficam salvos neste aparelho e neste navegador. Exporte uma cópia de segurança regularmente, principalmente antes de limpar os dados do navegador ou trocar de celular.</p>
+<div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:10px">
+<button class="primary" type="button" id="exportBackup">Baixar backup</button>
+<button class="primary" type="button" id="importButton">Restaurar backup</button>
+<input type="file" id="importFile" accept="application/json,.json" style="display:none">
+</div>
+<p class="hint" id="storageStatus" aria-live="polite">Verificando armazenamento local…</p>
+</div>
+<p class="hint">Os dados são guardados localmente neste aparelho e navegador. Não limpe os dados do navegador sem antes guardar uma cópia.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const today=new Date(), localDate=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+$('sDate').value=localDate;$('mDate').value=localDate;
+let study=JSON.parse(localStorage.getItem('anpd_study_v2')||'[]');
+let money=JSON.parse(localStorage.getItem('anpd_money_v2')||'[]');
+const brl=n=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.target));}));
+$('studyForm').addEventListener('submit',e=>{e.preventDefault();let q=Number($('sQuestions').value),c=Number($('sCorrect').value);if(c>q){alert('Acertos não podem superar o número de questões.');return;}study.unshift({id:Date.now(),date:$('sDate').value,subject:$('sSubject').value,hours:Number($('sHours').value),questions:q,correct:c});localStorage.setItem('anpd_study_v2',JSON.stringify(study));e.target.reset();$('sDate').value=localDate;$('sQuestions').value=0;$('sCorrect').value=0;render();});
+$('moneyForm').addEventListener('submit',e=>{e.preventDefault();money.unshift({id:Date.now(),date:$('mDate').value,type:$('mType').value,category:$('mCategory').value,amount:Number($('mAmount').value),description:$('mDescription').value});localStorage.setItem('anpd_money_v2',JSON.stringify(money));e.target.reset();$('mDate').value=localDate;render();});
+function delStudy(id){if(confirm('Excluir este estudo?')){study=study.filter(x=>x.id!==id);localStorage.setItem('anpd_study_v2',JSON.stringify(study));render();}}
+function delMoney(id){if(confirm('Excluir este lançamento?')){money=money.filter(x=>x.id!==id);localStorage.setItem('anpd_money_v2',JSON.stringify(money));render();}}
+function render(){
+let h=study.reduce((a,x)=>a+x.hours,0),q=study.reduce((a,x)=>a+x.questions,0),c=study.reduce((a,x)=>a+x.correct,0);
+$('hoursTotal').textContent=h.toLocaleString('pt-BR')+'h';$('questionsTotal').textContent=q;$('accuracyTotal').textContent=q?(c/q*100).toFixed(1).replace('.',',')+'%':'—';
+$('studyHistory').innerHTML=study.length?'<table><tr><th>Data</th><th>Matéria</th><th>Horas</th><th>Questões</th><th>Acertos</th><th></th></tr>'+study.map(x=>`<tr><td>${new Date(x.date+'T12:00:00').toLocaleDateString('pt-BR')}</td><td>${safe(x.subject)}</td><td>${x.hours}</td><td>${x.questions}</td><td>${x.correct}</td><td><button class="del" onclick="delStudy(${x.id})">Excluir</button></td></tr>`).join('')+'</table>':'Nenhum estudo cadastrado.';
+let i=money.filter(x=>x.type==='in').reduce((a,x)=>a+x.amount,0),o=money.filter(x=>x.type==='out').reduce((a,x)=>a+x.amount,0);
+$('income').textContent=brl(i);$('expenses').textContent=brl(o);$('balance').textContent=brl(i-o);$('entries').textContent=money.length;
+$('moneyHistory').innerHTML=money.length?'<table><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Tipo</th><th>Valor</th><th></th></tr>'+money.map(x=>`<tr><td>${new Date(x.date+'T12:00:00').toLocaleDateString('pt-BR')}</td><td>${safe(x.description)}</td><td>${safe(x.category)}</td><td>${x.type==='in'?'Receita':'Despesa'}</td><td>${brl(x.amount)}</td><td><button class="del" onclick="delMoney(${x.id})">Excluir</button></td></tr>`).join('')+'</table>':'Nenhum lançamento cadastrado.';
+}
+render();
+</script>
+
+<script>
+// PWA: cache dos arquivos para abrir o painel sem internet depois da primeira visita.
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+
+// Solicita ao navegador proteção contra limpeza automática do armazenamento.
+(async () => {
+  const status = document.getElementById('storageStatus');
+  try {
+    if (navigator.storage && navigator.storage.persist) {
+      const already = await navigator.storage.persisted();
+      const granted = already || await navigator.storage.persist();
+      status.textContent = granted
+        ? 'Armazenamento persistente ativado pelo navegador neste aparelho.'
+        : 'O navegador pode liberar espaço e apagar dados pouco usados. Faça backups regulares.';
+    } else {
+      status.textContent = 'Armazenamento local ativo. Faça backups regulares.';
+    }
+  } catch (_) {
+    status.textContent = 'Armazenamento local ativo. Faça backups regulares.';
+  }
+})();
+
+document.getElementById('exportBackup').addEventListener('click', () => {
+  const payload = {
+    app: 'Meu Painel ANPD',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    study: JSON.parse(localStorage.getItem('anpd_study_v2') || '[]'),
+    money: JSON.parse(localStorage.getItem('anpd_money_v2') || '[]')
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'backup-meu-painel-anpd.json';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+document.getElementById('importButton').addEventListener('click', () => document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change', async (event) => {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!data || !Array.isArray(data.study) || !Array.isArray(data.money)) throw new Error('Formato inválido');
+    if (!confirm('Restaurar este backup? Os dados atuais de estudos e finanças serão substituídos.')) return;
+    localStorage.setItem('anpd_study_v2', JSON.stringify(data.study));
+    localStorage.setItem('anpd_money_v2', JSON.stringify(data.money));
+    location.reload();
+  } catch (_) {
+    alert('Não foi possível restaurar. Selecione um backup JSON válido deste painel.');
+  } finally {
+    event.target.value = '';
+  }
+});
+</script>
+
+</body></html>

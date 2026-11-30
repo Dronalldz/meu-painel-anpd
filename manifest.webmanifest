@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "Meu Painel ANPD - Estudos e Finanças",
+  "short_name": "Meu Painel",
+  "description": "Painel pessoal para estudos do concurso ANPD e controle financeiro.",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f6fb",
+  "theme_color": "#183653",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

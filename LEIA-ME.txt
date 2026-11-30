@@ -1,0 +1,24 @@
+MEU PAINEL ANPD — VERSÃO ANDROID (PWA)
+
+Arquivos:
+- index.html: o painel
+- manifest.webmanifest: configuração para instalação
+- sw.js: cache para uso offline
+- icons/: ícones do aplicativo
+
+COMO COLOCAR NO ANDROID:
+1. Publique o conteúdo desta pasta em um endereço HTTPS (por exemplo, GitHub Pages).
+2. Abra esse endereço no Google Chrome do Android.
+3. Toque no menu ⋮ e escolha "Instalar app" ou "Adicionar à tela inicial".
+4. Confirme. O ícone Meu Painel aparecerá na tela inicial.
+
+DADOS:
+- Estudos e finanças são salvos localmente no armazenamento do Chrome deste aparelho.
+- Não há sincronização com outros aparelhos.
+- Não use modo anônimo.
+- Não limpe os dados/armazenamento do site se quiser manter seus registros.
+- Use "Baixar backup" para exportar um arquivo JSON e "Restaurar backup" para recuperá-lo.
+- O primeiro acesso precisa de internet para carregar e armazenar os arquivos; depois o cache permite abrir offline.
+
+IMPORTANTE:
+O painel não é um APK nativo. É um aplicativo web instalável (PWA), sem necessidade de instalar pela Play Store.
