@@ -12,11 +12,19 @@
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
-  OneSignalDeferred.push(async function(OneSignal) {
-    await OneSignal.init({
-      appId: "2eae91a2-712f-4848-95e6-97b4e8e33dbe",
-      serviceWorkerPath: "OneSignalSDKWorker.js",
-      serviceWorkerParam: { scope: "/meu-painel-anpd/" }
+  window.OneSignalReady = new Promise((resolve, reject) => {
+    OneSignalDeferred.push(async function(OneSignal) {
+      try {
+        await OneSignal.init({
+          appId: "2eae91a2-712f-4848-95e6-97b4e8e33dbe",
+          serviceWorkerPath: "sw.js",
+          serviceWorkerParam: { scope: "/meu-painel-anpd/" }
+        });
+        resolve(OneSignal);
+      } catch (error) {
+        console.error("Falha ao iniciar OneSignal:", error);
+        reject(error);
+      }
     });
   });
 </script>
@@ -182,15 +190,10 @@ function notifyStatus(msg){$('notifyStatus').textContent=msg}
 $('enableNotifications').addEventListener('click',async()=>{
   if(!('Notification'in window)){notifyStatus('Este navegador não oferece suporte a notificações.');return}
   try{
-    if(!window.OneSignal){notifyStatus('O serviço OneSignal ainda está carregando. Aguarde alguns segundos e tente novamente.');return}
-    const result = await new Promise((resolve,reject)=>{
-      window.OneSignalDeferred.push(async function(OneSignal){
-        try{
-          await OneSignal.Notifications.requestPermission();
-          resolve(OneSignal.Notifications.permissionNative === 'granted' || Notification.permission === 'granted');
-        }catch(err){reject(err)}
-      });
-    });
+    notifyStatus('Conectando ao serviço de notificações...');
+    const OneSignal = await window.OneSignalReady;
+    await OneSignal.Notifications.requestPermission();
+    const result = OneSignal.Notifications.permissionNative === 'granted' || Notification.permission === 'granted';
     if(result){
       $('notifyEnabled').value='on';
       localStorage.setItem('anpd_notify_enabled_v1','on');
