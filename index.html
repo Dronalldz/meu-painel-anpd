@@ -203,8 +203,9 @@ $('enableNotifications').addEventListener('click',async()=>{
       notifyStatus('Permissão não concedida. Verifique as configurações de notificações do Chrome.');
     }
   }catch(e){
-    notifyStatus('Não foi possível ativar o push. Confira a integração e tente novamente.');
-  }
+  console.error("Erro OneSignal:", e);
+  notifyStatus('Erro: ' + (e?.message || String(e)));
+}
 });
 $('notifyEnabled').value=localStorage.getItem('anpd_notify_enabled_v1')||'off';
 $('notifyTime').value=localStorage.getItem('anpd_notify_time_v1')||'08:00';
