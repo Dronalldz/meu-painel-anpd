@@ -184,6 +184,17 @@ const SUPABASE_PUBLISHABLE_KEY='sb_publishable_cYY-f_Tav-HiPRYqPaMhZQ_HK7iCwgw';
 const supabaseClient=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 let cloudUser=null, cloudSyncBusy=false, cloudSyncTimer=null, cloudReady=false;
 const cloudStatus=msg=>{const el=$('cloudStatus');if(el)el.textContent=msg};
+// Vincula a inscrição deste navegador à conta autenticada no Supabase.
+async function linkOneSignalUser(user){
+  if(!user?.id)return;
+  try{
+    const OneSignal=await window.OneSignalReady;
+    await OneSignal.login(String(user.id));
+    console.info('OneSignal vinculado ao usuário autenticado.');
+  }catch(error){
+    console.warn('Não foi possível vincular o OneSignal agora:',error);
+  }
+}
 const persist=()=>{localStorage.setItem('anpd_study_v2',JSON.stringify(studies));localStorage.setItem('anpd_money_v2',JSON.stringify(finances));localStorage.setItem('anpd_debts_v1',JSON.stringify(debts));localStorage.setItem('anpd_revisions_v1',JSON.stringify(revisions));localStorage.setItem('anpd_cycle_v1',JSON.stringify(studyCycle));localStorage.setItem('anpd_cycle_index_v1',String(cycleIndex));localStorage.setItem('anpd_cycle_done_v1',String(cycleDone));if(cloudUser&&cloudReady)scheduleCloudSync()};
 function localId(id){return String(id)}
 function restoreId(id){const v=String(id??'');return /^\d+$/.test(v)?Number(v):v}
@@ -237,18 +248,18 @@ $('cloudLogin').addEventListener('click',async()=>{
   const email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;
   if(!email||!password){cloudStatus('Informe seu e-mail e sua senha.');return}
   $('cloudLogin').disabled=true;cloudStatus('Entrando no Supabase...');
-  try{const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;cloudUser=data.user;cloudReady=true;updateCloudUI();await syncCloud();$('cloudPassword').value='';}
+  try{const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;cloudUser=data.user;cloudReady=true;updateCloudUI();await linkOneSignalUser(cloudUser);await syncCloud();$('cloudPassword').value='';}
   catch(e){console.error(e);cloudStatus('Não foi possível entrar: '+e.message);}
   finally{$('cloudLogin').disabled=false;}
 });
 $('cloudSync').addEventListener('click',syncCloud);
-$('cloudLogout').addEventListener('click',async()=>{const {error}=await supabaseClient.auth.signOut();if(error){cloudStatus('Erro ao sair: '+error.message);return}cloudUser=null;cloudReady=false;updateCloudUI()});
+$('cloudLogout').addEventListener('click',async()=>{try{const OneSignal=await window.OneSignalReady;await OneSignal.logout()}catch(e){console.warn('OneSignal logout:',e)}const {error}=await supabaseClient.auth.signOut();if(error){cloudStatus('Erro ao sair: '+error.message);return}cloudUser=null;cloudReady=false;updateCloudUI()});
 async function initializeCloud(){
   if(!supabaseClient){cloudStatus('Biblioteca do Supabase indisponível. Verifique sua conexão com a internet.');return}
   const {data,error}=await supabaseClient.auth.getSession();if(error){cloudStatus('Não foi possível verificar a sessão: '+error.message);return}
   cloudUser=data.session?.user||null;cloudReady=!!cloudUser;updateCloudUI();
-  if(cloudUser)await syncCloud();
-  supabaseClient.auth.onAuthStateChange((_event,session)=>{cloudUser=session?.user||null;cloudReady=!!cloudUser;updateCloudUI();if(cloudUser)setTimeout(()=>syncCloud(),0)});
+  if(cloudUser){await linkOneSignalUser(cloudUser);await syncCloud()}
+  supabaseClient.auth.onAuthStateChange((_event,session)=>{cloudUser=session?.user||null;cloudReady=!!cloudUser;updateCloudUI();if(cloudUser){linkOneSignalUser(cloudUser);setTimeout(()=>syncCloud(),0)}});
 }
 initializeCloud();
 const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -282,6 +293,7 @@ $('enableNotifications').addEventListener('click',async()=>{
     await OneSignal.Notifications.requestPermission();
     const result = OneSignal.Notifications.permissionNative === 'granted' || Notification.permission === 'granted';
     if(result){
+      if(cloudUser)await linkOneSignalUser(cloudUser);
       $('notifyEnabled').value='on';
       localStorage.setItem('anpd_notify_enabled_v1','on');
       notifyStatus('Push autorizado neste aparelho! Configure os lembretes abaixo.');
