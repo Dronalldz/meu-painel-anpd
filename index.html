@@ -49,6 +49,20 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 <body>
 <header><div class="head"><div class="brand"><div class="logo">📘</div><div><h1>Meu Painel</h1><p>ANPD • Estudos e finanças em equilíbrio</p></div></div><div class="today" id="today"></div></div></header>
 <main>
+<div class="card" id="cloudCard" style="margin-bottom:16px">
+  <h3>☁️ Acesso e sincronização na nuvem</h3>
+  <p class="hint">Entre com o usuário criado no Supabase para sincronizar seus estudos e finanças entre aparelhos. Seus dados atuais deste navegador serão preservados.</p>
+  <div class="fields" id="cloudLoginFields">
+    <div class="field"><label for="cloudEmail">E-mail</label><input id="cloudEmail" type="email" autocomplete="username" placeholder="Seu e-mail de acesso"></div>
+    <div class="field"><label for="cloudPassword">Senha</label><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Sua senha"></div>
+  </div>
+  <div class="actions">
+    <button class="btn primary" id="cloudLogin" type="button">Entrar e sincronizar</button>
+    <button class="btn secondary" id="cloudSync" type="button" hidden>Sincronizar agora</button>
+    <button class="btn secondary" id="cloudLogout" type="button" hidden>Sair</button>
+  </div>
+  <p class="hint" id="cloudStatus" aria-live="polite">Ainda não conectado. Os dados continuam salvos neste aparelho.</p>
+</div>
 <nav class="nav">
 <button class="active" data-view="home">⌂ Visão geral</button><button data-view="study">📚 Estudos</button><button data-view="finance">💰 Finanças</button><button data-view="cycle">🔁 Ciclo</button>
 </nav>
@@ -153,8 +167,9 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 </section>
 
 <div class="card" style="margin-top:14px"><h3>Backup e segurança dos dados</h3><p class="hint">Os dados antigos de estudos e finanças são mantidos. Faça backup regularmente para não perder informações ao trocar de celular ou limpar os dados do navegador.</p><div class="actions"><button class="btn secondary" id="exportBackup" type="button">⬇ Baixar backup</button><button class="btn secondary" id="importButton" type="button">↥ Restaurar backup</button><input type="file" id="importFile" accept="application/json,.json" hidden></div><p class="hint" id="storageStatus">Dados armazenados localmente neste navegador.</p></div>
-<div class="footer">Meu Painel • Versão 2.0 • Armazenamento local neste aparelho</div>
+<div class="footer">Meu Painel • Versão 2.1 • Sincronização local e nuvem</div>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=id=>document.getElementById(id);
 const localISO=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
@@ -163,7 +178,79 @@ $('sDate').value=today;$('mDate').value=today;
 const read=(key, fallback=[])=>{try{return JSON.parse(localStorage.getItem(key)||JSON.stringify(fallback))}catch{return fallback}};
 let studies=read('anpd_study_v2'), finances=read('anpd_money_v2'), debts=read('anpd_debts_v1'), revisions=read('anpd_revisions_v1');
 let studyCycle=read('anpd_cycle_v1'), cycleIndex=+(localStorage.getItem('anpd_cycle_index_v1')||0), cycleDone=+(localStorage.getItem('anpd_cycle_done_v1')||0);
-const persist=()=>{localStorage.setItem('anpd_study_v2',JSON.stringify(studies));localStorage.setItem('anpd_money_v2',JSON.stringify(finances));localStorage.setItem('anpd_debts_v1',JSON.stringify(debts));localStorage.setItem('anpd_revisions_v1',JSON.stringify(revisions));localStorage.setItem('anpd_cycle_v1',JSON.stringify(studyCycle));localStorage.setItem('anpd_cycle_index_v1',String(cycleIndex));localStorage.setItem('anpd_cycle_done_v1',String(cycleDone))};
+// A chave publishable pode ficar no frontend; a segurança dos dados é garantida pelas políticas RLS.
+const SUPABASE_URL='https://iervpxjgwkkszxstgugo.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_cYY-f_Tav-HiPRYqPaMhZQ_HK7iCwgw';
+const supabaseClient=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let cloudUser=null, cloudSyncBusy=false, cloudSyncTimer=null, cloudReady=false;
+const cloudStatus=msg=>{const el=$('cloudStatus');if(el)el.textContent=msg};
+const persist=()=>{localStorage.setItem('anpd_study_v2',JSON.stringify(studies));localStorage.setItem('anpd_money_v2',JSON.stringify(finances));localStorage.setItem('anpd_debts_v1',JSON.stringify(debts));localStorage.setItem('anpd_revisions_v1',JSON.stringify(revisions));localStorage.setItem('anpd_cycle_v1',JSON.stringify(studyCycle));localStorage.setItem('anpd_cycle_index_v1',String(cycleIndex));localStorage.setItem('anpd_cycle_done_v1',String(cycleDone));if(cloudUser&&cloudReady)scheduleCloudSync()};
+function localId(id){return String(id)}
+function restoreId(id){const v=String(id??'');return /^\d+$/.test(v)?Number(v):v}
+function mergeByLocalId(localRows, cloudRows, mapper){
+  const map=new Map(localRows.map(x=>[String(x.id),x]));
+  cloudRows.forEach(row=>{const item=mapper(row);if(item&&!map.has(String(item.id)))map.set(String(item.id),item)});
+  return Array.from(map.values());
+}
+function cloudRows(table, rows, mapper){return rows.map(x=>({...mapper(x),user_id:cloudUser.id,local_id:localId(x.id)}))}
+async function pushLocalData(){
+  const payloads={
+    estudos:cloudRows('estudos',studies,x=>({materia:x.subject,horas:+x.hours||0,data_estudo:x.date,questoes:+x.questions||0,acertos:+x.correct||0})),
+    dividas:cloudRows('dividas',debts,x=>({credor:x.creditor,descricao:x.name,valor:+x.amount||0,valor_pago:+x.paid||0,vencimento:x.due||null})),
+    revisoes:cloudRows('revisoes',revisions,x=>({study_local_id:localId(x.studyId),materia:x.subject,data_revisao:x.due,concluida:!!x.done,intervalo:+x.interval||null})),
+    financas:cloudRows('financas',finances,x=>({data:x.date,tipo:x.type,categoria:x.category,valor:+x.amount||0,descricao:x.description})),
+    ciclo_estudos:cloudRows('ciclo_estudos',studyCycle,x=>({materia:x.subject,minutos:+x.minutes||0,ordem:+x.order||0}))
+  };
+  for(const [table,rows] of Object.entries(payloads)){
+    if(!rows.length)continue;
+    const {error}=await supabaseClient.from(table).upsert(rows,{onConflict:'user_id,local_id'});
+    if(error)throw new Error(`Falha ao enviar ${table}: ${error.message}`);
+  }
+  const {error:cfgError}=await supabaseClient.from('configuracoes_painel').upsert({user_id:cloudUser.id,ciclo_indice:cycleIndex,ciclo_concluido:cycleDone},{onConflict:'user_id'});
+  if(cfgError)throw new Error(`Falha ao salvar configurações: ${cfgError.message}`);
+}
+async function pullCloudData(){
+  const names=['estudos','dividas','revisoes','financas','ciclo_estudos'];
+  const results={};
+  for(const table of names){const {data,error}=await supabaseClient.from(table).select('*');if(error)throw new Error(`Falha ao consultar ${table}: ${error.message}`);results[table]=data||[]}
+  studies=mergeByLocalId(studies,results.estudos,r=>({id:restoreId(r.local_id),date:r.data_estudo,subject:r.materia,hours:Number(r.horas)||0,questions:Number(r.questoes)||0,correct:Number(r.acertos)||0}));
+  debts=mergeByLocalId(debts,results.dividas,r=>({id:restoreId(r.local_id),creditor:r.credor,name:r.descricao||'',amount:Number(r.valor)||0,paid:Number(r.valor_pago)||0,due:r.vencimento||''}));
+  revisions=mergeByLocalId(revisions,results.revisoes,r=>({id:restoreId(r.local_id),studyId:restoreId(r.study_local_id),subject:r.materia,due:r.data_revisao,interval:Number(r.intervalo)||0,done:!!r.concluida}));
+  finances=mergeByLocalId(finances,results.financas,r=>({id:restoreId(r.local_id),date:r.data,type:r.tipo,category:r.categoria,amount:Number(r.valor)||0,description:r.descricao||''}));
+  studyCycle=mergeByLocalId(studyCycle,results.ciclo_estudos,r=>({id:restoreId(r.local_id),subject:r.materia,minutes:Number(r.minutos)||0,order:Number(r.ordem)||0})).sort((a,b)=>(+a.order||0)-(+b.order||0));
+  const {data:cfg,error:cfgError}=await supabaseClient.from('configuracoes_painel').select('*').maybeSingle();
+  if(cfgError)throw new Error(`Falha ao consultar configurações: ${cfgError.message}`);
+  if(cfg){cycleIndex=Number(cfg.ciclo_indice)||0;cycleDone=Number(cfg.ciclo_concluido)||0}
+  persist();render();
+}
+async function syncCloud(){
+  if(!supabaseClient||!cloudUser||cloudSyncBusy)return;
+  cloudSyncBusy=true;$('cloudSync').disabled=true;cloudStatus('Sincronizando: enviando dados deste aparelho e buscando registros da nuvem...');
+  try{await pushLocalData();await pullCloudData();cloudStatus('Sincronização concluída. Seus dados deste aparelho e da nuvem estão reunidos.');}
+  catch(e){console.error(e);cloudStatus('Não foi possível concluir a sincronização: '+e.message+' Confira se o SQL foi executado e tente novamente.');}
+  finally{cloudSyncBusy=false;$('cloudSync').disabled=false;}
+}
+function scheduleCloudSync(){if(!cloudUser||!cloudReady||cloudSyncBusy)return;clearTimeout(cloudSyncTimer);cloudSyncTimer=setTimeout(()=>syncCloud(),1800)}
+function updateCloudUI(){const logged=!!cloudUser;$('cloudLoginFields').hidden=logged;$('cloudLogin').hidden=logged;$('cloudSync').hidden=!logged;$('cloudLogout').hidden=!logged;if(logged)cloudStatus('Conectado: '+cloudUser.email+'. Seus registros serão sincronizados automaticamente.');else cloudStatus('Desconectado. Seus dados continuam salvos neste aparelho.')}
+$('cloudLogin').addEventListener('click',async()=>{
+  if(!supabaseClient){cloudStatus('Não foi possível carregar a biblioteca de conexão. Atualize a página e tente novamente.');return}
+  const email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;
+  if(!email||!password){cloudStatus('Informe seu e-mail e sua senha.');return}
+  $('cloudLogin').disabled=true;cloudStatus('Entrando no Supabase...');
+  try{const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;cloudUser=data.user;cloudReady=true;updateCloudUI();await syncCloud();$('cloudPassword').value='';}
+  catch(e){console.error(e);cloudStatus('Não foi possível entrar: '+e.message);}
+  finally{$('cloudLogin').disabled=false;}
+});
+$('cloudSync').addEventListener('click',syncCloud);
+$('cloudLogout').addEventListener('click',async()=>{const {error}=await supabaseClient.auth.signOut();if(error){cloudStatus('Erro ao sair: '+error.message);return}cloudUser=null;cloudReady=false;updateCloudUI()});
+async function initializeCloud(){
+  if(!supabaseClient){cloudStatus('Biblioteca do Supabase indisponível. Verifique sua conexão com a internet.');return}
+  const {data,error}=await supabaseClient.auth.getSession();if(error){cloudStatus('Não foi possível verificar a sessão: '+error.message);return}
+  cloudUser=data.session?.user||null;cloudReady=!!cloudUser;updateCloudUI();
+  if(cloudUser)await syncCloud();
+  supabaseClient.auth.onAuthStateChange((_event,session)=>{cloudUser=session?.user||null;cloudReady=!!cloudUser;updateCloudUI();if(cloudUser)setTimeout(()=>syncCloud(),0)});
+}
+initializeCloud();
 const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dateBR=s=>s?new Date(s+'T12:00:00').toLocaleDateString('pt-BR'):'—';
