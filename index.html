@@ -17,7 +17,7 @@
       try {
         await OneSignal.init({
           appId: "2eae91a2-712f-4848-95e6-97b4e8e33dbe",
-          serviceWorkerPath: "/meu-painel-anpd/sw.js",
+          serviceWorkerPath: "/meu-painel-anpd/OneSignalSDKWorker.js",
           serviceWorkerParam: { scope: "/meu-painel-anpd/" }
         });
         resolve(OneSignal);
@@ -272,7 +272,7 @@ $('exportBackup').addEventListener('click',()=>{let data={app:'Meu Painel ANPD',
 $('importButton').addEventListener('click',()=>$('importFile').click());
 $('importFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.study)||!Array.isArray(d.money))throw 0;if(!confirm('Restaurar backup? Os dados atuais serão substituídos.'))return;studies=d.study;finances=d.money;debts=Array.isArray(d.debts)?d.debts:[];revisions=Array.isArray(d.revisions)?d.revisions:[];studyCycle=Array.isArray(d.cycle)?d.cycle:[];cycleIndex=+(d.cycleIndex||0);cycleDone=+(d.cycleDone||0);persist();render();alert('Backup restaurado!')}catch{alert('Arquivo de backup inválido.')}e.target.value=''});
 if(navigator.storage?.persist){navigator.storage.persist().then(ok=>{$('storageStatus').textContent=ok?'Armazenamento persistente concedido pelo navegador.':'Armazenamento local ativo. Faça backups frequentes.'}).catch(()=>{})}
-if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+// O OneSignal registra OneSignalSDKWorker.js no escopo do painel.
 render();
 </script>
 </body></html>
