@@ -17,7 +17,7 @@
       try {
         await OneSignal.init({
           appId: "2eae91a2-712f-4848-95e6-97b4e8e33dbe",
-          serviceWorkerPath: "sw.js",
+          serviceWorkerPath: "/meu-painel-anpd/sw.js",
           serviceWorkerParam: { scope: "/meu-painel-anpd/" }
         });
         resolve(OneSignal);
@@ -203,9 +203,8 @@ $('enableNotifications').addEventListener('click',async()=>{
       notifyStatus('Permissão não concedida. Verifique as configurações de notificações do Chrome.');
     }
   }catch(e){
-  console.error("Erro OneSignal:", e);
-  notifyStatus('Erro: ' + (e?.message || String(e)));
-}
+    notifyStatus('Não foi possível ativar o push. Confira a integração e tente novamente.');
+  }
 });
 $('notifyEnabled').value=localStorage.getItem('anpd_notify_enabled_v1')||'off';
 $('notifyTime').value=localStorage.getItem('anpd_notify_time_v1')||'08:00';
